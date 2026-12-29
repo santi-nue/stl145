@@ -2,26 +2,26 @@ name: Streamlink URL Resolver
 description: Resolve a direct stream URL with Streamlink without playing it
 
 inputs:
-  stream-url:
+  stream_url:
     description: Page or stream URL to resolve
     required: true
   quality:
     description: Stream quality to select
     required: false
     default: best
-  streamlink-version:
+  streamlink_version:
     description: Streamlink version to install (leave empty for latest)
     required: false
     default: ""
-  extra-args:
+  extra_args:
     description: Additional Streamlink CLI arguments
     required: false
     default: ""
 
 outputs:
-  stream-url:
+  stream_url:
     description: The resolved direct stream URL
-    value: ${{ steps.resolve.outputs.stream-url }}
+    value: ${{ steps.resolve.outputs.stream_url }}
 
 runs:
   using: composite
@@ -29,7 +29,7 @@ runs:
     - name: Install Streamlink
       shell: bash
       env:
-        STREAMLINK_VERSION: ${{ inputs.streamlink-version }}
+        STREAMLINK_VERSION: ${{ inputs.streamlink_version }}
       run: |
         set -euo pipefail
         if [ -n "$STREAMLINK_VERSION" ]; then
@@ -43,9 +43,9 @@ runs:
       id: resolve
       shell: bash
       env:
-        INPUT_STREAM_URL: ${{ inputs.stream-url }}
+        INPUT_STREAM_URL: ${{ inputs.stream_url }}
         INPUT_QUALITY: ${{ inputs.quality }}
-        INPUT_EXTRA_ARGS: ${{ inputs.extra-args }}
+        INPUT_EXTRA_ARGS: ${{ inputs.extra_args }}
       run: |
         set -euo pipefail
         read -r -a extra <<< "$INPUT_EXTRA_ARGS"
@@ -54,11 +54,11 @@ runs:
           echo "Streamlink did not return a URL" >&2
           exit 1
         fi
-        echo "stream-url=$URL" >> "$GITHUB_OUTPUT"
+        echo "stream_url=$URL" >> "$GITHUB_OUTPUT"
         echo "$URL"
 
     - name: Mask resolved URL
       shell: bash
       env:
-        RESOLVED_URL: ${{ steps.resolve.outputs.stream-url }}
+        RESOLVED_URL: ${{ steps.resolve.outputs.stream_url }}
       run: echo "::add-mask::$RESOLVED_URL"
