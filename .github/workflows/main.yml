@@ -1,0 +1,34 @@
+name: Resolve stream URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      stream-url:
+        description: Stream page URL
+        required: true
+        default: https://www.twitch.tv/somechannel
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve URL
+        id: streamlink
+        uses: ./.github/actions/streamlink-url
+        with:
+          stream-url: ${{ inputs.stream-url }}
+          quality: best
+          streamlink-version: "8.7.0"
+
+      - name: Show resolved URL
+        run: echo "Direct URL: ${{ steps.streamlink.outputs.stream-url }}"
+
+      - name: Save URL as artifact
+        run: echo "${{ steps.streamlink.outputs.stream-url }}" > stream-url.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stream-url
+          path: stream-url.txt
