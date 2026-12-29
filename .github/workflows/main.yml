@@ -23,7 +23,8 @@ jobs:
           streamlink_version: "8.7.0"
 
       - name: Show resolved URL
-        run: echo "Direct URL: ${{ steps.streamlink.outputs.stream_url }}"
+        run: |
+          echo "Direct URL: ${{ steps.streamlink.outputs.stream_url }}"
 
       - name: Save URL as artifact
         run: echo "${{ steps.streamlink.outputs.stream_url }}" > stream-url.txt
